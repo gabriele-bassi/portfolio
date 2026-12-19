@@ -1,6 +1,7 @@
 import { FaArrowUp } from 'react-icons/fa6'
 
 import Brand from './Brand.jsx'
+import { useI18n } from '../lib/i18n.jsx'
 
 /**
  * Piè di pagina.
@@ -17,6 +18,7 @@ import Brand from './Brand.jsx'
  */
 export default function Footer({ nome, profile }) {
   const anno = new Date().getFullYear()
+  const { t } = useI18n()
 
   return (
     <footer className="foot">
@@ -28,7 +30,7 @@ export default function Footer({ nome, profile }) {
             </span>
 
             <a className="foot__up" href="#top">
-              Torna su
+              {t.footer.backToTop}
               <FaArrowUp aria-hidden="true" />
             </a>
           </div>

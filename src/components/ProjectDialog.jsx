@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { FaArrowUpRightFromSquare, FaGithub, FaXmark } from 'react-icons/fa6'
 
+import { useI18n } from '../lib/i18n.jsx'
+
 /** Divide la descrizione in paragrafi sulle righe vuote, come fa "Chi sono". */
 function toParagraphs(text) {
   return String(text ?? '')
@@ -30,6 +32,7 @@ export default function ProjectDialog({ project, onClose }) {
   const node = useRef(null)
   const [shot, setShot] = useState(0)
   const [shown, setShown] = useState(project)
+  const { t } = useI18n()
 
   /*
    * Il contenuto resta montato un istante piu' a lungo del progetto: chiudendo,
@@ -101,7 +104,7 @@ export default function ProjectDialog({ project, onClose }) {
             type="button"
             className="pdialog__close"
             onClick={onClose}
-            aria-label="Chiudi i dettagli"
+            aria-label={t.projectDialog.close}
           >
             <FaXmark aria-hidden="true" />
           </button>
@@ -112,7 +115,10 @@ export default function ProjectDialog({ project, onClose }) {
                 <img
                   className="pdialog__shot"
                   src={current.url}
-                  alt={current.alt || `${shown.titolo || 'Progetto'} — immagine ${shot + 1}`}
+                  alt={
+                    current.alt ||
+                    t.projectDialog.imageAlt(shown.titolo || t.projectDialog.untitled, shot + 1)
+                  }
                   decoding="async"
                 />
 
@@ -124,7 +130,7 @@ export default function ProjectDialog({ project, onClose }) {
                           type="button"
                           className="pdialog__thumb"
                           aria-current={index === shot ? 'true' : undefined}
-                          aria-label={`Immagine ${index + 1} di ${images.length}`}
+                          aria-label={t.projectDialog.imageLabel(index + 1, images.length)}
                           onClick={() => setShot(index)}
                         >
                           <img src={image.thumbUrl} alt="" loading="lazy" decoding="async" />
@@ -144,7 +150,7 @@ export default function ProjectDialog({ project, onClose }) {
               ) : null}
 
               <h2 className="pdialog__title" id="pdialog-title">
-                {shown.titolo || 'Senza titolo'}
+                {shown.titolo || t.projectDialog.untitled}
               </h2>
 
               {shown.ruolo || shown.stato ? (
@@ -179,7 +185,7 @@ export default function ProjectDialog({ project, onClose }) {
                       rel="noopener noreferrer"
                     >
                       <FaGithub aria-hidden="true" />
-                      Codice
+                      {t.projectDialog.code}
                     </a>
                   ) : null}
                   {shown.url ? (
@@ -190,7 +196,7 @@ export default function ProjectDialog({ project, onClose }) {
                       rel="noopener noreferrer"
                     >
                       <FaArrowUpRightFromSquare aria-hidden="true" />
-                      Vedi il progetto
+                      {t.projectDialog.viewProject}
                     </a>
                   ) : null}
                 </div>

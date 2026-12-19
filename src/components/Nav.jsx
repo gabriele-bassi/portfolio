@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { FaBars, FaXmark } from 'react-icons/fa6'
 
 import Brand, { brandName } from './Brand.jsx'
+import LanguageToggle from './LanguageToggle.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
+import { useI18n } from '../lib/i18n.jsx'
 
 /**
  * Navigazione a due velocita':
@@ -17,6 +19,7 @@ import ThemeToggle from './ThemeToggle.jsx'
  */
 export default function Nav({ items, activeId, theme, onToggleTheme, profile }) {
   const [open, setOpen] = useState(false)
+  const { t } = useI18n()
 
   // Con il menu aperto il contenuto sotto non deve scorrere.
   useEffect(() => {
@@ -58,11 +61,12 @@ export default function Nav({ items, activeId, theme, onToggleTheme, profile }) 
         </a>
 
         <div className="bar__actions">
+          <LanguageToggle />
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <button
             type="button"
             className="btn btn--icon"
-            aria-label="Apri il menu"
+            aria-label={t.nav.openMenu}
             aria-expanded={open}
             aria-controls="menu-principale"
             onClick={() => setOpen(true)}
@@ -80,21 +84,24 @@ export default function Nav({ items, activeId, theme, onToggleTheme, profile }) 
           id="menu-principale"
           role="dialog"
           aria-modal="true"
-          aria-label="Menu di navigazione"
+          aria-label={t.nav.menuLabel}
         >
           <div className="overlay__top">
             <span className="bar__brand">{brand}</span>
-            <button
-              type="button"
-              className="btn btn--icon"
-              aria-label="Chiudi il menu"
-              onClick={close}
-            >
-              <FaXmark aria-hidden="true" />
-            </button>
+            <div className="bar__actions">
+              <LanguageToggle />
+              <button
+                type="button"
+                className="btn btn--icon"
+                aria-label={t.nav.closeMenu}
+                onClick={close}
+              >
+                <FaXmark aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
-          <nav className="overlay__nav" aria-label="Sezioni del sito">
+          <nav className="overlay__nav" aria-label={t.nav.sectionsLabel}>
             {items.map((item) => (
               <a
                 key={item.id}
@@ -111,8 +118,8 @@ export default function Nav({ items, activeId, theme, onToggleTheme, profile }) 
         </div>
       ) : null}
 
-      <nav className="rail" aria-label="Navigazione principale">
-        <a className="rail__brand" href="#top" aria-label={`Torna all'inizio — ${label}`}>
+      <nav className="rail" aria-label={t.nav.mainLabel}>
+        <a className="rail__brand" href="#top" aria-label={t.nav.backToTop(label)}>
           <Brand profile={profile} />
         </a>
 
@@ -135,7 +142,10 @@ export default function Nav({ items, activeId, theme, onToggleTheme, profile }) 
           })}
         </ul>
 
-        <ThemeToggle theme={theme} onToggle={onToggleTheme} variant="rail" />
+        <div className="rail__bottom">
+          <LanguageToggle variant="rail" />
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} variant="rail" />
+        </div>
         <span className="rail__progress" aria-hidden="true" />
       </nav>
     </>

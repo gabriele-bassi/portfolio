@@ -4,10 +4,12 @@ import ContactForm from '../ContactForm.jsx'
 import Section from '../Section.jsx'
 import SocialLinks from '../SocialLinks.jsx'
 import { CONTACT_CONFIGURED } from '../../lib/contact.js'
+import { useI18n } from '../../lib/i18n.jsx'
 import { richText, useSectionText } from '../../lib/sectionTexts.jsx'
 
 /** Contatti: chiusura della pagina, con la via piu' diretta in evidenza. */
 export default function Contact({ num, profile }) {
+  const { t } = useI18n()
   const text = useSectionText('contatti')
 
   return (
@@ -27,12 +29,14 @@ export default function Contact({ num, profile }) {
             </a>
           ) : (
             <p className="empty-note">
-              Il campo <code>email</code> è vuoto in Directus.
+              {t.contact.emailEmptyBefore}
+              <code>email</code>
+              {t.contact.emailEmptyAfter}
             </p>
           )}
           <p className="empty-note">
-            {profile.localita ? `Base: ${profile.localita}. ` : ''}Rispondo di solito entro un
-            giorno lavorativo.
+            {profile.localita ? t.contact.basedIn(profile.localita) : ''}
+            {t.contact.replyTime}
           </p>
         </div>
 

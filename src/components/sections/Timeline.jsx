@@ -1,8 +1,10 @@
 import Section from '../Section.jsx'
+import { useI18n } from '../../lib/i18n.jsx'
 import { richText, useSectionText } from '../../lib/sectionTexts.jsx'
 
 /** Percorso: lavoro, studio, certificazioni. Alimentato dalla collezione `esperienze`. */
 export default function Timeline({ num, items, missing }) {
+  const { t } = useI18n()
   const text = useSectionText('percorso')
 
   return (
@@ -62,15 +64,9 @@ export default function Timeline({ num, items, missing }) {
       ) : (
         <div className="placeholder" data-reveal>
           <p className="placeholder__title">
-            {missing ? 'Collezione `esperienze` da collegare' : 'Nessuna esperienza pubblicata'}
+            {missing ? t.timeline.missingTitle : t.timeline.emptyTitle}
           </p>
-          <p className="empty-note">
-            Se la collezione non esiste, creala in Directus con i campi{' '}
-            <code>ruolo</code>, <code>organizzazione</code>, <code>tipo</code>,{' '}
-            <code>inizio</code>, <code>fine</code>, <code>descrizione</code> e{' '}
-            <code>competenze</code>. Se esiste già, abilita il permesso{' '}
-            <strong>Public → Read</strong>. Appena ci sono record questa sezione si popola da sola.
-          </p>
+          <p className="empty-note">{t.timeline.placeholder}</p>
         </div>
       )}
     </Section>

@@ -9,6 +9,20 @@
 
 import { assetUrl } from './directus.js'
 
+/**
+ * Valore nella lingua attiva: per l'inglese legge il campo `_en` e, se e'
+ * vuoto o assente, ripiega sul valore italiano. Per l'italiano legge il campo
+ * normale. Cosi' una traduzione mancante non fa sparire un contenuto.
+ */
+export function localized(raw, key, lang = 'it') {
+  if (!raw || typeof raw !== 'object') return undefined
+  if (lang === 'en') {
+    const value = raw[`${key}_en`]
+    if (value !== undefined && value !== null && value !== '') return value
+  }
+  return raw[key]
+}
+
 /** Stringa pulita o `''`. */
 export function str(value) {
   if (value === undefined || value === null) return ''
@@ -215,8 +229,8 @@ export function initials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
-/** "2024-09-01" -> "set 2024". */
-function formatMonth(value) {
+/** "2024-09-01" -> "set 2024" (italiano) o "Sept 2024" (inglese). */
+function formatMonth(value, lang = 'it') {
   const raw = str(value)
   if (!raw) return ''
   const match = /^(\d{4})-(\d{2})/.exec(raw)
@@ -225,20 +239,21 @@ function formatMonth(value) {
   const date = new Date(Number(match[1]), Number(match[2]) - 1, 1)
   if (Number.isNaN(date.getTime())) return raw
 
-  const text = new Intl.DateTimeFormat('it-IT', { month: 'short', year: 'numeric' }).format(date)
+  const locale = lang === 'en' ? 'en-GB' : 'it-IT'
+  const text = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(date)
   return text.replace('.', '')
 }
 
-/** Periodo leggibile: "feb 2024 — oggi". */
-export function formatPeriod(start, end, current) {
-  const from = formatMonth(start)
-  const to = current ? 'oggi' : formatMonth(end)
+/** Periodo leggibile: "feb 2024 — oggi" / "Feb 2024 — present". */
+export function formatPeriod(start, end, current, lang = 'it') {
+  const from = formatMonth(start, lang)
+  const to = current ? (lang === 'en' ? 'present' : 'oggi') : formatMonth(end, lang)
   if (!from) return to || ''
   return to ? `${from} — ${to}` : from
 }
 
 /** Record `profilo` di Directus nella forma usata dai componenti. */
-export function normalizeProfile(raw) {
+export function normalizeProfile(raw, lang = 'it') {
   if (!raw || typeof raw !== 'object') return null
 
   const nome = str(raw.nome) || str(raw.name)
@@ -246,18 +261,20 @@ export function normalizeProfile(raw) {
 
   return {
     nome,
-    ruolo: str(raw.ruolo) || str(raw.role) || str(raw.titolo),
-    headline: str(raw.headline) || str(raw.sommario) || str(raw.tagline),
-    bio: str(raw.bio) || str(raw.descrizione),
+    ruolo: str(localized(raw, 'ruolo', lang)) || str(raw.role) || str(raw.titolo),
+    headline: str(localized(raw, 'headline', lang)) || str(raw.sommario) || str(raw.tagline),
+    bio: str(localized(raw, 'bio', lang)) || str(raw.descrizione),
     email: str(raw.email),
-    localita: str(raw.localita) || str(raw.location) || str(raw.citta),
-    stato: str(raw.stato) || str(raw.status),
+    localita: str(localized(raw, 'localita', lang)) || str(raw.location) || str(raw.citta),
+    stato: str(localized(raw, 'stato', lang)) || str(raw.status),
     disponibile: bool(raw.disponibile ?? raw.available),
-    lingue: normalizeLanguages(raw.lingue ?? raw.languages),
-    skills: normalizeSkills(raw.skills ?? raw.competenze),
+    lingue: normalizeLanguages(localized(raw, 'lingue', lang) ?? raw.languages),
+    skills: normalizeSkills(localized(raw, 'skills', lang) ?? raw.competenze),
     contatti: normalizeContacts(raw.contatti ?? raw.contacts ?? raw.social),
     avatarUrl: assetUrl(avatarSource, { width: 900, height: 1125, fit: 'cover', quality: 88 }),
-    cvUrl: assetUrl(raw.cv ?? raw.curriculum, {}),
+    // Il CV segue la lingua senza ripieghi: in inglese il pulsante compare
+    // solo se esiste un CV inglese caricato in Directus.
+    cvUrl: assetUrl(lang === 'en' ? raw.cv_en : (raw.cv ?? raw.curriculum), {}),
     initials: initials(nome),
 
     /*
@@ -280,7 +297,8 @@ export function normalizeProfile(raw) {
       fit: 'contain',
     }),
     meta: {
-      titolo: str(raw.titolo_sito) || str(raw.seo_titolo) || str(raw.meta_titolo),
+      titolo:
+        str(localized(raw, 'titolo_sito', lang)) || str(raw.seo_titolo) || str(raw.meta_titolo),
       descrizione:
         str(raw.descrizione_sito) || str(raw.seo_descrizione) || str(raw.meta_descrizione),
       url: str(raw.url_sito) || str(raw.website) || str(raw.sito),
@@ -387,10 +405,10 @@ export function normalizeImages(value) {
 }
 
 /** Collezione `progetti`. */
-export function normalizeProject(raw) {
+export function normalizeProject(raw, lang = 'it') {
   if (!raw || typeof raw !== 'object') return null
 
-  const titolo = str(raw.titolo) || str(raw.nome) || str(raw.title)
+  const titolo = str(localized(raw, 'titolo', lang)) || str(raw.nome) || str(raw.title)
 
   const coverSource = raw.cover ?? raw.immagine ?? raw.image
   const cover = galleryImage(coverSource)
@@ -410,9 +428,10 @@ export function normalizeProject(raw) {
   return {
     id: raw.id ?? titolo,
     titolo,
-    categoria: str(raw.categoria) || str(raw.category) || str(raw.tipo),
+    categoria: str(localized(raw, 'categoria', lang)) || str(raw.category) || str(raw.tipo),
     anno: str(raw.anno) || str(raw.year),
-    descrizione: str(raw.descrizione) || str(raw.description) || str(raw.sommario),
+    descrizione:
+      str(localized(raw, 'descrizione', lang)) || str(raw.description) || str(raw.sommario),
     ruolo: str(raw.ruolo) || str(raw.role),
     stato: str(raw.stato) || str(raw.status),
     url: webUrl(str(raw.url) || str(raw.link) || str(raw.demo) || str(raw.demo_url)),
@@ -423,12 +442,12 @@ export function normalizeProject(raw) {
     // riempito a forza.
     coverUrl: assetUrl(coverSource, { width: 900, height: 506, fit: 'cover', quality: 82 }),
     images,
-    tags: normalizeTags(raw.tags ?? raw.stack ?? raw.tech ?? raw.tecnologie),
+    tags: normalizeTags(raw.tags ?? localized(raw, 'stack', lang) ?? raw.tech ?? raw.tecnologie),
   }
 }
 
 /** Collezione `sezioni`: intestazioni e sottotitoli delle sezioni. */
-export function normalizeSection(raw) {
+export function normalizeSection(raw, lang = 'it') {
   if (!raw || typeof raw !== 'object') return null
 
   const chiave = str(raw.chiave) || str(raw.key) || str(raw.sezione)
@@ -436,18 +455,27 @@ export function normalizeSection(raw) {
 
   return {
     chiave,
-    etichetta: str(raw.etichetta) || str(raw.label) || str(raw.kicker),
-    titolo: str(raw.titolo) || str(raw.title),
-    sottotitolo: str(raw.sottotitolo) || str(raw.subtitle) || str(raw.intro),
+    etichetta: str(localized(raw, 'etichetta', lang)) || str(raw.label) || str(raw.kicker),
+    titolo: str(localized(raw, 'titolo', lang)) || str(raw.title),
+    sottotitolo: str(localized(raw, 'sottotitolo', lang)) || str(raw.subtitle) || str(raw.intro),
+    // Tenuti anche nella forma inglese: cosi' cambiando lingua i titoli si
+    // aggiornano subito, senza passare per i valori di ripiego del codice.
+    etichetta_en: str(raw.etichetta_en),
+    titolo_en: str(raw.titolo_en),
+    sottotitolo_en: str(raw.sottotitolo_en),
   }
 }
 
 /** Collezione `esperienze`: lavoro, studio, certificazioni, volontariato. */
-export function normalizeExperience(raw) {
+export function normalizeExperience(raw, lang = 'it') {
   if (!raw || typeof raw !== 'object') return null
 
-  const ruolo = str(raw.ruolo) || str(raw.incarico) || str(raw.titolo) || str(raw.nome)
-  const organizzazione = str(raw.organizzazione) || str(raw.azienda) || str(raw.ente) || str(raw.istituto)
+  const ruolo = str(localized(raw, 'ruolo', lang)) || str(raw.incarico) || str(raw.titolo) || str(raw.nome)
+  const organizzazione =
+    str(localized(raw, 'organizzazione', lang)) ||
+    str(raw.azienda) ||
+    str(raw.ente) ||
+    str(raw.istituto)
   const inCorso = bool(raw.in_corso ?? raw.attuale ?? raw.current) || !str(raw.fine)
 
   return {
@@ -459,16 +487,16 @@ export function normalizeExperience(raw) {
     // etichetta accanto al ruolo, non in fondo alla descrizione. Per tutto il
     // resto resta vuoto e non compare niente.
     voto: str(raw.voto) || str(raw.valutazione) || str(raw.punteggio) || str(raw.grade),
-    luogo: str(raw.luogo) || str(raw.location),
-    descrizione: str(raw.descrizione) || str(raw.description),
+    luogo: str(localized(raw, 'luogo', lang)) || str(raw.location),
+    descrizione: str(localized(raw, 'descrizione', lang)) || str(raw.description),
     url: webUrl(str(raw.url) || str(raw.link)),
     inCorso,
     // Le date grezze servono per ordinare; l'ordinamento avviene lato client
     // per non dipendere da un campo di ordinamento lato Directus.
     inizio: str(raw.inizio) || str(raw.dal) || str(raw.start),
     fine: str(raw.fine) || str(raw.al) || str(raw.end),
-    periodo: formatPeriod(raw.inizio ?? raw.dal ?? raw.start, raw.fine ?? raw.al ?? raw.end, inCorso),
-    tags: normalizeTags(raw.competenze ?? raw.tags ?? raw.skills),
+    periodo: formatPeriod(raw.inizio ?? raw.dal ?? raw.start, raw.fine ?? raw.al ?? raw.end, inCorso, lang),
+    tags: normalizeTags(localized(raw, 'competenze', lang) ?? raw.tags ?? raw.skills),
   }
 }
 

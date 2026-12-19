@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import Section from '../Section.jsx'
+import { useI18n } from '../../lib/i18n.jsx'
 import { groupSkills } from '../../lib/normalize.js'
 import { richText, useSectionText } from '../../lib/sectionTexts.jsx'
 import { SKILL_ICONS, resolveSkillIcon } from '../../lib/skillIcons.js'
@@ -17,6 +18,7 @@ import { SKILL_ICONS, resolveSkillIcon } from '../../lib/skillIcons.js'
  * competenze si raggruppano da sole senza toccare questo componente.
  */
 export default function Skills({ num, profile }) {
+  const { t } = useI18n()
   const text = useSectionText('competenze')
   const groups = groupSkills(profile.skills)
   const total = profile.skills.length
@@ -57,7 +59,9 @@ export default function Skills({ num, profile }) {
 
                   return (
                     <li className="chip" key={item.nome} title={item.categoria || undefined}>
-                      {Icon ? <Icon className="chip__icon" aria-hidden="true" focusable="false" /> : null}
+                      {Icon ? (
+                        <Icon className="chip__icon" aria-hidden="true" focusable="false" />
+                      ) : null}
                       {item.nome}
                     </li>
                   )
@@ -68,7 +72,9 @@ export default function Skills({ num, profile }) {
         </div>
       ) : (
         <p className="empty-note" data-reveal>
-          Il campo <code>skills</code> non contiene voci.
+          {t.skills.emptyBefore}
+          <code>skills</code>
+          {t.skills.emptyAfter}
         </p>
       )}
     </Section>

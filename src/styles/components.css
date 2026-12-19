@@ -154,6 +154,49 @@
   }
 }
 
+/* --- Selettore lingua IT / EN --------------------------------------------- */
+
+/*
+ * Solo testo, nella voce delle etichette del sito: monospazio, maiuscolo,
+ * traccia larga. Nessun bordo né sfondo, come i comandi testuali del menu.
+ * L'area da toccare resta comunque di 44px in altezza.
+ */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  cursor: pointer;
+  transition:
+    color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.lang-toggle:hover,
+.lang-toggle:focus-visible {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lang-toggle--rail {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 11px;
+}
+
 /* --- Chip (competenze) ---------------------------------------------------- */
 
 .chips {

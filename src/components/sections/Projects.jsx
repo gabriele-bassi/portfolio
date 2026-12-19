@@ -3,6 +3,7 @@ import { FaArrowUpRightFromSquare, FaChevronRight, FaGithub } from 'react-icons/
 
 import Section from '../Section.jsx'
 import ProjectDialog from '../ProjectDialog.jsx'
+import { useI18n } from '../../lib/i18n.jsx'
 import { richText, useSectionText } from '../../lib/sectionTexts.jsx'
 
 const ALL = '__all'
@@ -15,6 +16,7 @@ const ALL = '__all'
  * si apre toccando la card.
  */
 export default function Projects({ num, items, missing }) {
+  const { t } = useI18n()
   const text = useSectionText('progetti')
 
   const [filter, setFilter] = useState(ALL)
@@ -52,14 +54,14 @@ export default function Projects({ num, items, missing }) {
       {items.length ? (
         <>
           {categories.length ? (
-            <div className="filters" role="group" aria-label="Filtra i progetti per categoria">
+            <div className="filters" role="group" aria-label={t.projects.filterLabel}>
               <button
                 type="button"
                 className="filter"
                 aria-pressed={active === ALL}
                 onClick={() => setFilter(ALL)}
               >
-                Tutti
+                {t.projects.all}
               </button>
               {categories.map((category) => (
                 <button
@@ -109,7 +111,7 @@ export default function Projects({ num, items, missing }) {
                       aria-haspopup="dialog"
                       onClick={() => setOpened(project)}
                     >
-                      {project.titolo || 'Senza titolo'}
+                      {project.titolo || t.projects.untitled}
                     </button>
                   </h3>
 
@@ -134,7 +136,7 @@ export default function Projects({ num, items, missing }) {
                      * puntatore a suggerire che la scheda si apre.
                      */}
                     <span className="project__more">
-                      Dettagli
+                      {t.projects.details}
                       <FaChevronRight aria-hidden="true" />
                     </span>
 
@@ -146,7 +148,7 @@ export default function Projects({ num, items, missing }) {
                         rel="noopener noreferrer"
                       >
                         <FaGithub aria-hidden="true" />
-                        Codice
+                        {t.projects.code}
                       </a>
                     ) : null}
                     {project.url ? (
@@ -157,7 +159,7 @@ export default function Projects({ num, items, missing }) {
                         rel="noopener noreferrer"
                       >
                         <FaArrowUpRightFromSquare aria-hidden="true" />
-                        Vedi
+                        {t.projects.view}
                       </a>
                     ) : null}
                   </div>
@@ -171,14 +173,9 @@ export default function Projects({ num, items, missing }) {
       ) : (
         <div className="placeholder" data-reveal>
           <p className="placeholder__title">
-            {missing ? 'Collezione `progetti` da popolare' : 'Nessun progetto pubblicato'}
+            {missing ? t.projects.missingTitle : t.projects.emptyTitle}
           </p>
-          <p className="empty-note">
-            La sezione è già collegata a <code>/items/{'{progetti}'}</code>: crea i record in
-            Directus con <code>titolo</code>, <code>descrizione</code>, <code>categoria</code>,{' '}
-            <code>anno</code>, <code>cover</code>, <code>stack</code>, <code>repository</code> e{' '}
-            <code>url</code>, e compariranno qui con i filtri per categoria.
-          </p>
+          <p className="empty-note">{t.projects.placeholder}</p>
         </div>
       )}
     </Section>

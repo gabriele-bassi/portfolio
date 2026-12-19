@@ -253,6 +253,13 @@
     align-items: center;
   }
 
+  .rail__bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
   .rail__link {
     position: relative;
     width: 44px;

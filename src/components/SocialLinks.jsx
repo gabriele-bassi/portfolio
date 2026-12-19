@@ -1,4 +1,5 @@
 import { fallbackLabel, resolveContactIcon } from '../lib/icons.jsx'
+import { useI18n } from '../lib/i18n.jsx'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -20,8 +21,16 @@ export function hrefFor({ url }) {
  * Ogni voce diventa un'icona vettoriale risolta dinamicamente da `nome_icona`.
  */
 export default function SocialLinks({ contacts = [] }) {
+  const { t } = useI18n()
+
   if (!contacts.length) {
-    return <p className="empty-note">Il campo repeater `contatti` non contiene voci.</p>
+    return (
+      <p className="empty-note">
+        {t.contact.socialEmptyBefore}
+        <code>contatti</code>
+        {t.contact.socialEmptyAfter}
+      </p>
+    )
   }
 
   return (

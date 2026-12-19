@@ -1,3 +1,5 @@
+import { useI18n } from '../lib/i18n.jsx'
+
 /**
  * Icone disegnate a mano su una griglia comune di 24x24.
  *
@@ -46,8 +48,9 @@ function MoonIcon() {
  * disallineati, dato che entrambi esistono nel DOM contemporaneamente.
  */
 export default function ThemeToggle({ theme, onToggle, variant = 'bar' }) {
+  const { t } = useI18n()
   const isDark = theme === 'dark'
-  const label = isDark ? 'Passa al tema chiaro' : 'Passa al tema scuro'
+  const label = isDark ? t.theme.toLight : t.theme.toDark
 
   const icon = (active) => `theme-toggle__icon${active ? ' theme-toggle__icon--active' : ''}`
 

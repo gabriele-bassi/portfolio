@@ -35,10 +35,12 @@ import { useAsyncResource } from './useAsyncResource.js'
  */
 const DEFAULT_FIELDS = {
   profilo:
-    'nome,ruolo,headline,bio,email,localita,stato,disponibile,lingue,skills,contatti,avatar,cv,logo,titolo_sito',
-  progetti: 'id,titolo,categoria,anno,descrizione,url,repository,in_evidenza,cover,stack',
-  esperienze: 'id,ruolo,organizzazione,tipo,voto,luogo,descrizione,url,inizio,fine,competenze',
-  sezioni: 'chiave,etichetta,titolo,sottotitolo',
+    'nome,ruolo,ruolo_en,headline,headline_en,bio,bio_en,email,localita,localita_en,stato,stato_en,disponibile,lingue,lingue_en,skills,skills_en,contatti,avatar,cv,cv_en,logo,titolo_sito,titolo_sito_en',
+  progetti:
+    'id,titolo,titolo_en,categoria,categoria_en,anno,descrizione,descrizione_en,url,repository,in_evidenza,cover,stack,stack_en',
+  esperienze:
+    'id,ruolo,ruolo_en,organizzazione,organizzazione_en,tipo,voto,luogo,luogo_en,descrizione,descrizione_en,url,inizio,fine,competenze,competenze_en',
+  sezioni: 'chiave,etichetta,etichetta_en,titolo,titolo_en,sottotitolo,sottotitolo_en',
 }
 
 /** Elenco in uso: la variabile d'ambiente se c'e', altrimenti quello stretto. */
@@ -117,13 +119,13 @@ function sortProjects(items) {
  * Un profilo inventato mostrerebbe al visitatore contenuti che non sono tuoi,
  * che e' peggio di una pagina che ammette di essere offline.
  */
-export function useProfile() {
+export function useProfile(lang = 'it') {
   const loader = useCallback(async (signal) => {
     try {
       const raw = await fetchItem(COLLECTIONS.profilo, { fields: FIELDS.profilo, signal })
       return {
         source: 'directus',
-        profile: normalizeProfile(raw),
+        profile: normalizeProfile(raw, lang),
         error: null,
       }
     } catch (error) {
@@ -132,28 +134,31 @@ export function useProfile() {
 
       return { source: 'offline', profile: null, error }
     }
-  }, [])
+  }, [lang])
 
-  return useAsyncResource(loader, `profilo:${COLLECTIONS.profilo}:${FIELDS.profilo}`)
+  return useAsyncResource(loader, `profilo:${lang}:${COLLECTIONS.profilo}:${FIELDS.profilo}`)
 }
 
 /** Collezione `progetti`. */
-export function useProjects() {
+export function useProjects(lang = 'it') {
   const loader = useCallback(async (signal) => {
     try {
       const raw = await fetchItems(COLLECTIONS.progetti, {
         fields: projectFields(FIELDS.progetti),
         signal,
       })
-      const items = raw.map(normalizeProject).filter(Boolean)
+      const items = raw.map((item) => normalizeProject(item, lang)).filter(Boolean)
       return { source: 'directus', missing: false, items: sortProjects(items), error: null }
     } catch (error) {
       if (error?.name === 'AbortError') throw error
       return failure(error)
     }
-  }, [])
+  }, [lang])
 
-  return useAsyncResource(loader, `progetti:${COLLECTIONS.progetti}:${projectFields(FIELDS.progetti)}`)
+  return useAsyncResource(
+    loader,
+    `progetti:${lang}:${COLLECTIONS.progetti}:${projectFields(FIELDS.progetti)}`,
+  )
 }
 
 /**
@@ -163,26 +168,26 @@ export function useProjects() {
  * non risponde il sito usa i valori scritti in `sectionTexts.js`, quindi qui
  * non c'e' niente da segnalare al visitatore e nessuna sezione da nascondere.
  */
-export function useSections() {
+export function useSections(lang = 'it') {
   const loader = useCallback(async (signal) => {
     try {
       const raw = await fetchItems(COLLECTIONS.sezioni, { fields: FIELDS.sezioni, signal })
-      return { items: raw.map(normalizeSection).filter(Boolean), error: null }
+      return { items: raw.map((item) => normalizeSection(item, lang)).filter(Boolean), error: null }
     } catch (error) {
       if (error?.name === 'AbortError') throw error
       return { items: [], error }
     }
-  }, [])
+  }, [lang])
 
-  return useAsyncResource(loader, `sezioni:${COLLECTIONS.sezioni}:${FIELDS.sezioni}`)
+  return useAsyncResource(loader, `sezioni:${lang}:${COLLECTIONS.sezioni}:${FIELDS.sezioni}`)
 }
 
 /** Collezione `esperienze`: lavoro, studio, certificazioni. */
-export function useExperiences() {
+export function useExperiences(lang = 'it') {
   const loader = useCallback(async (signal) => {
     try {
       const raw = await fetchItems(COLLECTIONS.esperienze, { fields: FIELDS.esperienze, signal })
-      const items = raw.map(normalizeExperience).filter(Boolean)
+      const items = raw.map((item) => normalizeExperience(item, lang)).filter(Boolean)
       /*
        * Ordinamento lato client: dal piu' recente.
        *
@@ -203,9 +208,9 @@ export function useExperiences() {
       if (error?.name === 'AbortError') throw error
       return failure(error)
     }
-  }, [])
+  }, [lang])
 
-  return useAsyncResource(loader, `esperienze:${COLLECTIONS.esperienze}:${FIELDS.esperienze}`)
+  return useAsyncResource(loader, `esperienze:${lang}:${COLLECTIONS.esperienze}:${FIELDS.esperienze}`)
 }
 
 /**

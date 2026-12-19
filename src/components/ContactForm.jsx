@@ -2,13 +2,9 @@ import { useState } from 'react'
 import { FaCircleCheck, FaCircleExclamation, FaPaperPlane } from 'react-icons/fa6'
 
 import { CONTACT_ENDPOINT } from '../lib/contact.js'
+import { useI18n } from '../lib/i18n.jsx'
 
 const FIELDS = ['name', 'email', 'message']
-const FIELD_MESSAGES = {
-  name: 'Controlla il nome.',
-  email: "Controlla l'indirizzo email.",
-  message: 'Controlla il messaggio.',
-}
 const TIMEOUT = 15000
 
 /**
@@ -34,6 +30,7 @@ export default function ContactForm({ email }) {
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
+  const { t } = useI18n()
 
   const sending = status === 'sending'
 
@@ -59,7 +56,7 @@ export default function ContactForm({ email }) {
     // Difesa in profondita': la sezione non monta il form senza endpoint, ma
     // un fetch verso una stringa vuota colpirebbe la pagina stessa.
     if (!CONTACT_ENDPOINT) {
-      setError('Il form non è configurato. Puoi scrivermi direttamente via email.')
+      setError(t.contactForm.notConfigured)
       setStatus('error')
       return
     }
@@ -115,20 +112,16 @@ export default function ContactForm({ email }) {
       if (Number(result?.code) === 422 && result.errors) {
         const next = {}
         for (const field of FIELDS) {
-          if (result.errors[field]) next[field] = FIELD_MESSAGES[field]
+          if (result.errors[field]) next[field] = t.contactForm.fieldErrors[field]
         }
         invalidFields = Object.keys(next).length
         setFieldErrors(next)
       }
 
-      setError(
-        invalidFields
-          ? 'Controlla i campi segnalati e riprova.'
-          : 'Il messaggio non è partito. Riprova tra poco.',
-      )
+      setError(invalidFields ? t.contactForm.invalidFields : t.contactForm.notSent)
       setStatus('error')
     } catch {
-      setError('Il servizio non ha risposto. Controlla la connessione e riprova.')
+      setError(t.contactForm.noResponse)
       setStatus('error')
     } finally {
       clearTimeout(timer)
@@ -150,11 +143,9 @@ export default function ContactForm({ email }) {
     >
       <div className="contact-form__head">
         <h3 className="contact-form__title" id="contact-form-title">
-          Scrivimi un messaggio
+          {t.contactForm.title}
         </h3>
-        <p className="contact-form__intro">
-          Compila i campi: il messaggio arriva nella mia casella, non viene pubblicato.
-        </p>
+        <p className="contact-form__intro">{t.contactForm.intro}</p>
       </div>
 
       {/*
@@ -163,7 +154,7 @@ export default function ContactForm({ email }) {
        * bot lo riconoscono e saltano il campo.
        */}
       <div className="contact-form__trap" aria-hidden="true">
-        <label htmlFor="contact-gotcha">Non compilare questo campo</label>
+        <label htmlFor="contact-gotcha">{t.contactForm.trapLabel}</label>
         <input
           id="contact-gotcha"
           name="_gotcha"
@@ -177,7 +168,7 @@ export default function ContactForm({ email }) {
         <div className="contact-form__row">
           <div className="contact-form__field">
             <label className="contact-form__label" htmlFor="contact-name">
-              Nome
+              {t.contactForm.name}
             </label>
             <input
               id="contact-name"
@@ -197,7 +188,7 @@ export default function ContactForm({ email }) {
 
           <div className="contact-form__field">
             <label className="contact-form__label" htmlFor="contact-email">
-              Email
+              {t.contactForm.email}
             </label>
             <input
               id="contact-email"
@@ -220,7 +211,7 @@ export default function ContactForm({ email }) {
 
         <div className="contact-form__field">
           <label className="contact-form__label" htmlFor="contact-message">
-            Messaggio
+            {t.contactForm.message}
           </label>
           <textarea
             id="contact-message"
@@ -241,15 +232,15 @@ export default function ContactForm({ email }) {
       <div className="contact-form__actions">
         <button type="submit" className="btn btn--primary contact-form__submit" disabled={sending}>
           <FaPaperPlane aria-hidden="true" />
-          {sending ? 'Invio…' : 'Invia messaggio'}
+          {sending ? t.contactForm.sending : t.contactForm.submit}
         </button>
-        <span className="contact-form__hint">Tutti i campi sono obbligatori.</span>
+        <span className="contact-form__hint">{t.contactForm.hint}</span>
       </div>
 
       {status === 'sent' ? (
         <p className="contact-form__status contact-form__status--ok" role="status">
           <FaCircleCheck aria-hidden="true" />
-          Messaggio inviato. Ti rispondo appena possibile.
+          {t.contactForm.sent}
         </p>
       ) : null}
 
@@ -261,7 +252,7 @@ export default function ContactForm({ email }) {
             {email ? (
               <>
                 {' '}
-                Puoi anche scrivermi a <a href={`mailto:${email}`}>{email}</a>.
+                {t.contactForm.alsoWrite} <a href={`mailto:${email}`}>{email}</a>.
               </>
             ) : null}
           </span>

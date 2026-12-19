@@ -3,13 +3,16 @@ import { FaCircleExclamation, FaRotateRight } from 'react-icons/fa6'
 
 import { DIRECTUS_URL, isMixedContent } from '../lib/directus.js'
 import { useConnectionDiagnostics } from '../hooks/useContent.js'
+import { useI18n } from '../lib/i18n.jsx'
 
 /** Skeleton della prima schermata: ricalca il hero per non far saltare il layout. */
 export function BootSkeleton() {
+  const { t } = useI18n()
+
   return (
     <div className="container">
       <div className="boot" aria-busy="true" aria-live="polite">
-        <span className="sr-only">Caricamento dei contenuti dal CMS…</span>
+        <span className="sr-only">{t.states.bootLoading}</span>
         <span className="skeleton boot__avatar" />
         <span className="skeleton boot__name" />
         <span className="skeleton boot__line boot__lead" />
@@ -20,56 +23,33 @@ export function BootSkeleton() {
   )
 }
 
-function healthLabel(value) {
-  return (
-    {
-      ok: 'raggiungibile',
-      // `/server/health` risponde 403 agli anonimi: per la diagnostica
-      // significa "server raggiungibile, endpoint protetto".
-      FORBIDDEN: 'raggiungibile (health protetto)',
-      forbidden: 'permessi insufficienti (403)',
-      readable: 'lettura consentita',
-      'not-found': 'collezione non trovata',
-      unsupported: 'endpoint non disponibile',
-      unreachable: 'non raggiungibile',
-      NETWORK: 'errore di rete',
-      TIMEOUT: 'timeout',
-      unknown: 'sconosciuto',
-    }[value] || value
-  )
+function healthLabel(value, t) {
+  return t.states.health[value] || value
 }
 
 /** Suggerimenti mirati in base all'esito delle sonde. */
-function buildHints(report) {
+function buildHints(report, t) {
   const hints = []
   const serverReachable = report.health === 'ok' || report.health === 'FORBIDDEN'
 
   if (isMixedContent()) {
-    hints.push(
-      'La pagina è servita in HTTPS ma Directus è in HTTP: il browser blocca la richiesta (mixed content). Serve un reverse proxy o un tunnel con TLS.',
-    )
+    hints.push(t.states.hints.mixedContent)
   }
 
   if (report.health === 'unreachable' || report.health === 'NETWORK') {
-    hints.push(
-      `Directus non risponde su ${DIRECTUS_URL}: verifica che il servizio sia attivo e che il dispositivo sia sulla stessa rete o VPN.`,
-    )
+    hints.push(t.states.hints.unreachable(DIRECTUS_URL))
   }
 
   if (serverReachable && (report.profilo === 'forbidden' || report.profilo === 'FORBIDDEN')) {
-    hints.push(
-      'Directus risponde ma la lettura di `profilo` è negata: abilita il permesso Public → Read sulla collezione e sul campo `contatti`.',
-    )
+    hints.push(t.states.hints.forbidden)
   }
 
   if (report.profilo === 'not-found') {
-    hints.push(
-      'La collezione `profilo` non è raggiungibile: controlla il nome e che sia configurata come singleton.',
-    )
+    hints.push(t.states.hints.notFound)
   }
 
   if (!hints.length) {
-    hints.push('Controlla la console del browser per il dettaglio della richiesta fallita.')
+    hints.push(t.states.hints.generic)
   }
 
   return hints
@@ -78,7 +58,8 @@ function buildHints(report) {
 /** Errore bloccante, mostrato solo quando il fallback è disattivato. */
 export function ErrorState({ error, onRetry }) {
   const { status, data: report } = useConnectionDiagnostics({ enabled: true })
-  const hints = report ? buildHints(report) : []
+  const { t } = useI18n()
+  const hints = report ? buildHints(report, t) : []
 
   return (
     <div className="section">
@@ -87,10 +68,8 @@ export function ErrorState({ error, onRetry }) {
           <div className="alert__head">
             <FaCircleExclamation className="alert__icon" aria-hidden="true" />
             <div>
-              <h1 className="alert__title">Impossibile caricare i contenuti</h1>
-              <p className="alert__text">
-                {error?.message || 'Errore sconosciuto durante la chiamata al CMS.'}
-              </p>
+              <h1 className="alert__title">{t.states.errorTitle}</h1>
+              <p className="alert__text">{error?.message || t.states.errorUnknown}</p>
             </div>
           </div>
 
@@ -98,16 +77,20 @@ export function ErrorState({ error, onRetry }) {
 
           <dl className="diagnostics">
             <div className="diagnostics__row">
-              <dt>Endpoint</dt>
+              <dt>{t.states.endpoint}</dt>
               <dd>{DIRECTUS_URL}</dd>
             </div>
             <div className="diagnostics__row">
-              <dt>Server</dt>
-              <dd>{status === 'loading' ? 'verifica…' : healthLabel(report?.health)}</dd>
+              <dt>{t.states.server}</dt>
+              <dd>
+                {status === 'loading' ? t.states.checking : healthLabel(report?.health, t)}
+              </dd>
             </div>
             <div className="diagnostics__row">
-              <dt>Collezione profilo</dt>
-              <dd>{status === 'loading' ? 'verifica…' : healthLabel(report?.profilo)}</dd>
+              <dt>{t.states.profileCollection}</dt>
+              <dd>
+                {status === 'loading' ? t.states.checking : healthLabel(report?.profilo, t)}
+              </dd>
             </div>
           </dl>
 
@@ -120,10 +103,10 @@ export function ErrorState({ error, onRetry }) {
           <div className="alert__actions">
             <button type="button" className="btn btn--primary" onClick={onRetry}>
               <FaRotateRight aria-hidden="true" />
-              Riprova
+              {t.states.retry}
             </button>
             <span className="alert__note">
-              Schermata di manutenzione disattivata (<code>VITE_ENABLE_FALLBACK=false</code>).
+              {t.states.fallbackDisabled} (<code>VITE_ENABLE_FALLBACK=false</code>).
             </span>
           </div>
         </div>
@@ -154,6 +137,8 @@ export function ErrorState({ error, onRetry }) {
  * il sito non e' perso, e il radar lo dice da solo.
  */
 export function Maintenance({ onRetry, ogniMs = 30000 }) {
+  const { t } = useI18n()
+
   useEffect(() => {
     const id = setInterval(onRetry, ogniMs)
     return () => clearInterval(id)
@@ -168,10 +153,10 @@ export function Maintenance({ onRetry, ogniMs = 30000 }) {
           <span className="maint__punto" />
         </div>
 
-        <span className="maint__label">Manutenzione</span>
+        <span className="maint__label">{t.states.maintenance.label}</span>
 
         <h1 className="maint__title">
-          Torno <em>tra poco</em>
+          {t.states.maintenance.titleBefore} <em>{t.states.maintenance.titleEm}</em>
         </h1>
       </div>
     </div>
@@ -180,6 +165,8 @@ export function Maintenance({ onRetry, ogniMs = 30000 }) {
 
 /** Il CMS risponde ma il singleton `profilo` è vuoto. */
 export function EmptyProfile({ onRetry }) {
+  const { t } = useI18n()
+
   return (
     <div className="section">
       <div className="container">
@@ -187,17 +174,18 @@ export function EmptyProfile({ onRetry }) {
           <div className="alert__head">
             <FaCircleExclamation className="alert__icon" aria-hidden="true" />
             <div>
-              <h1 className="alert__title">Profilo non compilato</h1>
+              <h1 className="alert__title">{t.states.emptyProfileTitle}</h1>
               <p className="alert__text">
-                Directus ha risposto correttamente ma il singleton <code>profilo</code> è vuoto.
-                Compila i campi dal CMS e ricarica.
+                {t.states.emptyProfileTextBefore}
+                <code>profilo</code>
+                {t.states.emptyProfileTextAfter}
               </p>
             </div>
           </div>
           <div className="alert__actions">
             <button type="button" className="btn btn--primary" onClick={onRetry}>
               <FaRotateRight aria-hidden="true" />
-              Ricarica
+              {t.states.reload}
             </button>
           </div>
         </div>

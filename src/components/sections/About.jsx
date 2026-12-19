@@ -1,6 +1,7 @@
 import { FaDownload } from 'react-icons/fa6'
 
 import Section from '../Section.jsx'
+import { useI18n } from '../../lib/i18n.jsx'
 import { richText, useSectionText } from '../../lib/sectionTexts.jsx'
 
 /** Divide il testo in paragrafi sulle righe vuote. */
@@ -17,29 +18,30 @@ function toParagraphs(text) {
  * Nessun contatto qui: e-mail e social compaiono solo nella sezione Contatti,
  * altrimenti lo stesso invito a scrivere si ripete in due punti della pagina.
  */
-function quickFacts(profile) {
+function quickFacts(profile, t) {
   const rows = []
 
-  if (profile.stato) rows.push({ label: 'Posizione', value: profile.stato })
-  if (profile.localita) rows.push({ label: 'Dove', value: profile.localita })
+  if (profile.stato) rows.push({ label: t.about.position, value: profile.stato })
+  if (profile.localita) rows.push({ label: t.about.where, value: profile.localita })
   if (profile.lingue.length) {
     rows.push({
-      label: 'Lingue',
+      label: t.about.languages,
       value: profile.lingue
         .map((lingua) => (lingua.livello ? `${lingua.nome} · ${lingua.livello}` : lingua.nome))
         .join(', '),
     })
   }
-  if (profile.disponibile) rows.push({ label: 'Disponibilità', value: 'Aperto a nuove opportunità' })
+  if (profile.disponibile) rows.push({ label: t.about.availability, value: t.about.availableValue })
 
   return rows
 }
 
 /** Sezione biografica: racconto a sinistra, dettagli rapidi a destra. */
 export default function About({ num, profile }) {
+  const { t } = useI18n()
   const text = useSectionText('chi-sono')
   const paragraphs = toParagraphs(profile.bio)
-  const facts = quickFacts(profile)
+  const facts = quickFacts(profile, t)
 
   return (
     <Section id="chi-sono" num={num} kicker={text.etichetta} title={richText(text.titolo)}>
@@ -49,7 +51,9 @@ export default function About({ num, profile }) {
             paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)
           ) : (
             <p className="empty-note">
-              Il campo <code>bio</code> è vuoto: compilalo in Directus per far comparire il testo.
+              {t.about.bioEmptyBefore}
+              <code>bio</code>
+              {t.about.bioEmptyAfter}
             </p>
           )}
         </div>
@@ -70,11 +74,11 @@ export default function About({ num, profile }) {
 
               {profile.cvUrl ? (
                 <div className="facts__row">
-                  <dt>Curriculum</dt>
+                  <dt>{t.about.cv}</dt>
                   <dd>
                     <a href={profile.cvUrl} target="_blank" rel="noopener noreferrer">
                       <FaDownload aria-hidden="true" style={{ marginRight: 6 }} />
-                      Scarica il PDF
+                      {t.about.downloadPdf}
                     </a>
                   </dd>
                 </div>

@@ -22,32 +22,34 @@ import { useActiveSection } from './hooks/useActiveSection.js'
 import { useReveal } from './hooks/useReveal.js'
 import { useScrollProgress } from './hooks/useScrollProgress.js'
 import { applySiteMeta } from './lib/head.js'
+import { useI18n } from './lib/i18n.jsx'
 import { SectionTextsProvider, buildSectionTexts } from './lib/sectionTexts.jsx'
 import { useTheme } from './lib/theme.js'
 
-/** Etichetta e icona di ogni sezione: ordine e numerazione derivano da qui. */
-const SECTION_META = {
-  top: { label: 'Inizio', icon: FaHouse },
-  'chi-sono': { label: 'Chi sono', icon: FaUser },
-  competenze: { label: 'Competenze', icon: FaCode },
-  percorso: { label: 'Percorso', icon: FaBriefcase },
-  progetti: { label: 'Progetti', icon: FaFolderOpen },
-  contatti: { label: 'Contatti', icon: FaEnvelope },
+/** Icona di ogni sezione: ordine e numerazione derivano da qui. */
+const SECTION_ICONS = {
+  top: FaHouse,
+  'chi-sono': FaUser,
+  competenze: FaCode,
+  percorso: FaBriefcase,
+  progetti: FaFolderOpen,
+  contatti: FaEnvelope,
 }
 
 export default function App() {
   const { theme, toggleTheme } = useTheme()
+  const { lang, t } = useI18n()
 
-  const profileResource = useProfile()
-  const projectsResource = useProjects()
-  const experiencesResource = useExperiences()
+  const profileResource = useProfile(lang)
+  const projectsResource = useProjects(lang)
+  const experiencesResource = useExperiences(lang)
 
   // Titoli e sottotitoli delle sezioni: vivono nel CMS, con i valori di
   // partenza nel codice come rete di sicurezza. Non influenzano cosa compare.
-  const sectionsResource = useSections()
+  const sectionsResource = useSections(lang)
   const sectionTexts = useMemo(
-    () => buildSectionTexts(sectionsResource.data?.items),
-    [sectionsResource.data?.items],
+    () => buildSectionTexts(sectionsResource.data?.items, lang),
+    [sectionsResource.data?.items, lang],
   )
 
   const profile = profileResource.data?.profile ?? null
@@ -82,8 +84,13 @@ export default function App() {
   // I numeri della navigazione devono coincidere con quelli mostrati
   // nell'intestazione di ogni sezione: il hero prende 00, poi si prosegue.
   const navItems = [
-    { id: 'top', num: '00', ...SECTION_META.top },
-    ...sectionIds.map((id) => ({ id, num: nums[id], ...SECTION_META[id] })),
+    { id: 'top', num: '00', label: t.nav.top, icon: SECTION_ICONS.top },
+    ...sectionIds.map((id) => ({
+      id,
+      num: nums[id],
+      label: t.nav[id],
+      icon: SECTION_ICONS[id],
+    })),
   ]
 
   const activeId = useActiveSection(navItems.map((item) => item.id))
@@ -106,6 +113,7 @@ export default function App() {
   // l'osservatore va ri-eseguito sugli elementi nuovi.
   useReveal(
     [
+      lang,
       profileResource.status,
       projectsResource.status,
       experiencesResource.status,
@@ -132,7 +140,7 @@ export default function App() {
   return (
     <div className="shell">
       <a className="skip-link" href="#contenuti">
-        Salta ai contenuti
+        {t.common.skipToContent}
       </a>
 
       <Nav
@@ -144,7 +152,7 @@ export default function App() {
       />
 
       <main id="contenuti">
-        {profileResource.status === 'loading' ? <BootSkeleton /> : null}
+        {profileResource.status === 'loading' && !profileResource.data ? <BootSkeleton /> : null}
 
         {profileResource.status === 'error' ? (
           <ErrorState error={profileResource.error} onRetry={profileResource.reload} />
@@ -154,7 +162,7 @@ export default function App() {
           <EmptyProfile onRetry={profileResource.reload} />
         ) : null}
 
-        {profileResource.status === 'success' && profile ? (
+        {profile ? (
           <>
             <Hero profile={profile} />
 

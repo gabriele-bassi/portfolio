@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { FaArrowDown, FaArrowRight } from 'react-icons/fa6'
 
 import { useTypewriter } from '../../hooks/useTypewriter.js'
+import { useI18n } from '../../lib/i18n.jsx'
 
 /** Prima schermata: ritratto, nome, ruolo e contatti. */
 export default function Hero({ profile }) {
   const [imageFailed, setImageFailed] = useState(false)
+  const { t } = useI18n()
   const role = useTypewriter(profile.ruolo)
 
   const showImage = Boolean(profile.avatarUrl) && !imageFailed
@@ -20,7 +22,7 @@ export default function Hero({ profile }) {
               {showImage ? (
                 <img
                   src={profile.avatarUrl}
-                  alt={`Ritratto di ${profile.nome || 'profilo'}`}
+                  alt={t.hero.portraitAlt(profile.nome || t.common.personFallback)}
                   width="900"
                   height="1125"
                   decoding="async"
@@ -36,11 +38,11 @@ export default function Hero({ profile }) {
             {profile.disponibile ? (
               <span className="hero__status">
                 <span className="dot-live" aria-hidden="true" />
-                Disponibile
+                {t.hero.available}
               </span>
             ) : null}
 
-            <h1 className="hero__name">{profile.nome || 'Nome non impostato'}</h1>
+            <h1 className="hero__name">{profile.nome || t.hero.nameMissing}</h1>
 
             {profile.ruolo ? (
               <p className="hero__role">
@@ -55,11 +57,11 @@ export default function Hero({ profile }) {
 
             <div className="hero__actions">
               <a className="btn btn--primary" href="#contatti">
-                Contattami
+                {t.hero.contactMe}
                 <FaArrowRight aria-hidden="true" />
               </a>
               <a className="btn btn--ghost" href="#progetti">
-                Guarda i progetti
+                {t.hero.viewProjects}
               </a>
             </div>
           </div>
@@ -67,7 +69,7 @@ export default function Hero({ profile }) {
       </div>
 
       <span className="hero__scroll" aria-hidden="true">
-        scorri
+        {t.hero.scroll}
         <FaArrowDown />
       </span>
     </section>
