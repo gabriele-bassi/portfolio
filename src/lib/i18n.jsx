@@ -130,7 +130,6 @@ export const TRANSLATIONS = {
     },
     contactForm: {
       title: 'Scrivimi un messaggio',
-      intro: 'Compila i campi: il messaggio arriva nella mia casella, non viene pubblicato.',
       trapLabel: 'Non compilare questo campo',
       name: 'Nome',
       email: 'Email',
@@ -284,7 +283,6 @@ export const TRANSLATIONS = {
     },
     contactForm: {
       title: 'Send me a message',
-      intro: 'Fill in the fields: the message goes to my inbox and is not published.',
       trapLabel: 'Do not fill in this field',
       name: 'Name',
       email: 'Email',

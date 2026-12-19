@@ -145,7 +145,6 @@ export default function ContactForm({ email }) {
         <h3 className="contact-form__title" id="contact-form-title">
           {t.contactForm.title}
         </h3>
-        <p className="contact-form__intro">{t.contactForm.intro}</p>
       </div>
 
       {/*
