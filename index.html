@@ -1,27 +1,11 @@
 <!doctype html>
 <html lang="it">
   <head>
-    <!--
-      I valori di questa testata sono lo stato iniziale della pagina e restano
-      quelli che leggono i crawler che non eseguono JavaScript (anteprime
-      social). A runtime il sito li sostituisce con i valori di `profilo` in
-      Directus se ci sono: vedi `src/lib/head.js`.
-    -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0e0f11" />
     <meta name="google-site-verification" content="WNK4D5GUUKhQjfYgT3rGVIusYarmJYBFuXIM3WivCKk" />
 
-    <!--
-      La Content-Security-Policy viene inserita **qui** al momento della build:
-      contiene l'impronta dello script qui sotto e l'indirizzo del CMS, due
-      valori che a scriverli a mano invecchiano in silenzio (basta cambiare
-      l'indirizzo di Directus per far sparire tutti i contenuti, senza nessun
-      errore che lo spieghi). La calcola `vite.config.js`.
-
-      Il riferimento della pagina: senza, un sito esterno su cui si clicca riceve
-      l'indirizzo completo della pagina da cui si arriva.
-    -->
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- csp -->
     <meta name="color-scheme" content="dark light" />
@@ -58,12 +42,6 @@
     <meta name="twitter:image" content="https://gbassi.cc/og-image.png" />
     <meta name="twitter:image:alt" content="Gabriele Bassi — Cloud, sistemi e sicurezza" />
 
-    <!--
-      Dati strutturati per i motori di ricerca: dicono che questa pagina e' il
-      sito ufficiale della persona "Gabriele Bassi" e collegano i profili
-      esterni. Sono statici cosi' li leggono tutti i crawler, anche quelli che
-      non eseguono JavaScript.
-    -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -118,10 +96,6 @@
 
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
 
-    <!--
-      Il tema viene applicato prima del primo paint: senza questo script la
-      pagina lampeggerebbe in dark prima di passare a light (FOUC).
-    -->
     <script>
       (function () {
         try {
